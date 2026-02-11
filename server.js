@@ -13,16 +13,20 @@ const runner           = require('./test-runner');
 const app = express();
 
 // ---- MongoDB Connection ----
+// Use Atlas connection string in Render environment
 const mongoUri = process.env.MONGO_URI;
 
 if (!mongoUri) {
-  console.error('Error: MONGO_URI is not defined in .env');
-  process.exit(1); // stop the server if URI missing
+  console.error('Error: MONGO_URI is not defined in environment variables');
+  process.exit(1); // Stop server if URI missing
 }
 
 mongoose.connect(mongoUri)
   .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.error('MongoDB connection error:', err));
+  .catch(err => {
+    console.error('MongoDB connection error:', err);
+    process.exit(1);
+  });
 
 
 // ---- Middleware ----
@@ -49,7 +53,8 @@ app.use((req, res) => {
 });
 
 // ---- Start Server ----
-const listener = app.listen(process.env.PORT || 3000, () => {
+const PORT = process.env.PORT || 3000;
+const listener = app.listen(PORT, () => {
   console.log('Your app is listening on port ' + listener.address().port);
 
   if (process.env.NODE_ENV === 'test') {
