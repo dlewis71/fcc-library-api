@@ -1,24 +1,28 @@
 'use strict';
 
-const express    = require('express');
-const bodyParser = require('body-parser');
-const cors       = require('cors');
-const mongoose   = require('mongoose');
 require('dotenv').config();
+const express = require('express');
+const bodyParser = require('body-parser');
+const cors = require('cors');
+const mongoose = require('mongoose');
 
-const apiRoutes        = require('./routes/api.js');
+const apiRoutes = require('./routes/api.js');
 const fccTestingRoutes = require('./routes/fcctesting.js');
-const runner           = require('./test-runner');
+const runner = require('./test-runner');
 
 const app = express();
 
-// ---- MongoDB Connection ----
-// Use Atlas connection string in Render environment
-const mongoUri = process.env.MONGO_URI;
+// ---- Middleware ----
+app.use('/public', express.static(process.cwd() + '/public'));
+app.use(cors({ origin: '*' }));
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 
+// ---- MongoDB Connection ----
+const mongoUri = process.env.MONGO_URI;
 if (!mongoUri) {
   console.error('Error: MONGO_URI is not defined in environment variables');
-  process.exit(1); // Stop server if URI missing
+  process.exit(1);
 }
 
 mongoose.connect(mongoUri)
@@ -27,13 +31,6 @@ mongoose.connect(mongoUri)
     console.error('MongoDB connection error:', err);
     process.exit(1);
   });
-
-
-// ---- Middleware ----
-app.use('/public', express.static(process.cwd() + '/public'));
-app.use(cors({ origin: '*' }));
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
 
 // ---- Index Route ----
 app.route('/')
